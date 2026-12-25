@@ -474,7 +474,7 @@ header{position:sticky}
     <ul class="steg">
       <li>Dagsfiler eldre enn <span id="dpakk">180</span> dager pakkes til én komprimert fil per måned (data/pakket/). Ingenting slettes uten at det først er pakket og kontrollert.</li>
       <li>Varselstatus eldre enn 14 dager slettes, fordi den bare hindrer doble varsler.</li>
-      <li>Størrelsen måles hver time. Hvis repoet passerer 700 MB, sendes varsel hver mandag (900 MB: hver dag) til emnet <code>busslogg-ub7q3-drift</code> og «Alle».</li>
+      <li>Størrelsen måles hver time. Hvis repoet passerer 700 MB, sendes varsel hver mandag (900 MB: hver dag) til emnet <code>busslogg-k4t7p-drift</code> og «Alle».</li>
     </ul>
     <h3>Hvis repoet nærmer seg 1 GB</h3>
     <p>På GitHub: <b>Actions → Komprimer historikk → Run workflow</b>, skriv <b>JA</b> og trykk Run. Alle filer beholdes, men den gamle commit-historikken erstattes av én commit. Det frigjør mest plass og kan ikke angres.</p>
@@ -594,14 +594,9 @@ const opNavn=o=>OPS.selskap[o]?.navn||o;
 const opModus=o=>OPS.selskap[o]?.modus||'buss';
 const kjOrd=nr=>({ferje:'ferje',tog:'tog'})[opModus(opNr(nr))]||'buss';
 const bLenke=nr=>'#buss-'+encodeURIComponent(nr);
-// nobina.html er en kopi av denne siden (lagre.sh kopierer den): den viser bare Nobina, slik busslogg var før de andre selskapene kom med
-// Kopier av siden i andre repoer (f.eks. EIntur) har <meta name="busslogg-data" content="/busslogg/"> og henter data herfra
-const metaInn=n=>document.querySelector(`meta[name="${n}"]`)?.content||'';
-const DATAROT=metaInn('busslogg-data');
 // Busslogg viser bare Nobina (de andre selskapene og dataene deres er fjernet 17.12.2026).
 // Koden for flere selskaper ligger igjen, men er slått av her.
 const BARE_NOBINA=true;
-const NOBINA_SIDE=metaInn('busslogg-modus')==='nobina'||/\/nobina\.html$/.test(location.pathname);
 let VALGT=BARE_NOBINA?new Set(['nobina']):new Set(LS.get('selskaper',[]));
 const opOk=o=>!VALGT.size||VALGT.has(o);
 const linjeOk=l=>opOk(opLinje(l));
@@ -626,7 +621,7 @@ const KJENTE=new Set();
 const cache={};
 async function hentJson(url,maksAlder=120000){
   const n=Date.now(),c=cache[url];if(c&&n-c.t<maksAlder)return c.v;
-  const r=await fetch((url.startsWith('web/')?DATAROT:'')+url+'?t='+Math.floor(n/60000));if(!r.ok)throw new Error(url+': '+r.status);
+  const r=await fetch(url+'?t='+Math.floor(n/60000));if(!r.ok)throw new Error(url+': '+r.status);
   const v=await r.json();cache[url]={t:n,v};return v}
 const visFeil=t=>{$('feilboks').innerHTML=t?`<div class="feil">${esc(t)}</div>`:''};
 
@@ -1237,7 +1232,7 @@ document.addEventListener('click',e=>{
 
 // ---------- Navigasjon og oppstart ----------
 // ---------- Varsler (ntfy) ----------
-const NTFY='busslogg-ub7q3';
+const NTFY='busslogg-k4t7p';
 const ntfyEmne=e=>`${NTFY}-${e}`;
 const mobil=/Android|iPhone|iPad/i.test(navigator.userAgent);
 const ntfyLenke=e=>mobil?`ntfy://ntfy.sh/${ntfyEmne(e)}`:`https://ntfy.sh/${ntfyEmne(e)}`;
@@ -1636,9 +1631,8 @@ async function oppdaterLive(){
     if(f)Promise.resolve().then(f).catch(()=>{})}
   catch(e){$('status').textContent='Får ikke kontakt med sanntid – prøver igjen';}}
 (async()=>{
-  // bare Nobina: ingen selskapsvalg; EIntur og nobina.html får egen tittel
+  // bare Nobina: ingen selskapsvalg
   $('pkilde').textContent='Fra Enturs arkiv over alle Nobina-turer i Nedre Glomma, også de vi ikke har bussnummer på. Oppdateres hver morgen.';$('opknapp').style.display='none';
-  if(NOBINA_SIDE){document.title='Busslogg Nobina';const h=document.querySelector('.topp h1');if(h)h.textContent='Busslogg Nobina'}
   const kalP=hentJson('web/kalender.json',3600000).then(k=>{KALENDER=k.dager||{}}).catch(()=>{});
   const opsP=hentJson('web/operatorer.json',3600000).then(o=>{OPS={...OPS,...o,selskap:{...OPS.selskap,...(o.selskap||{})}}}).catch(()=>{});
   try{INDEKS=await hentJson('web/indeks.json',300000);LINJER=INDEKS.linjer||LINJER}catch(e){}
@@ -1696,7 +1690,7 @@ async function oppdaterLive(){
   $('uvalg').addEventListener('change',visUke);$('fstatus').addEventListener('change',visFlate);$('fsort').addEventListener('change',visFlate);$('vfri').addEventListener('input',visVfri);
   $('btilbake').addEventListener('click',e=>{e.preventDefault();history.length>1?history.back():location.hash='live'});
   // Installer som app
-  if('serviceWorker' in navigator&&!DATAROT)navigator.serviceWorker.register('sw.js').catch(()=>{});
+  if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
   const frittstaaende=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
   let installHendelse=null;
   window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installHendelse=e;$('installer').style.display='inline-block'});

@@ -240,6 +240,8 @@ a.lnr:hover{background:color-mix(in srgb,var(--ink) 8%,transparent)}
 .opmerke{font-size:11px;font-weight:600;color:var(--mut);white-space:nowrap}
 header{position:sticky}
 @media(max-width:700px){.oppanel{position:fixed;left:3vw;right:3vw;width:auto;top:auto;bottom:calc(70px + env(safe-area-inset-bottom))}}
+.hpper{display:grid;grid-template-columns:84px 1fr auto;gap:6px 10px;align-items:center;font-size:14px;font-variant-numeric:tabular-nums}.hpper i{display:block;height:14px;border-radius:4px;background:var(--aksent);min-width:2px}.hpper span:last-of-type{white-space:nowrap}
+#hsliste a{color:inherit;font-weight:600}#hsliste small{display:block;font-size:13px;color:var(--mut)}
 .kildelinje{margin-top:24px;padding-top:12px;border-top:1px solid var(--line)}.kildelinje p{font-size:13px;line-height:1.5;margin:0;color:var(--mut)}.kildelinje a{color:inherit}
 #s-om p{line-height:1.55;max-width:75ch}
 .ofaner{display:flex;gap:4px;margin-bottom:12px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:4px}
@@ -275,7 +277,7 @@ header{position:sticky}
 </nav>
 <div id="merbak"></div>
 <div id="mer" role="dialog" aria-label="Flere sider"><div class="merhode"><b>Mer</b><a href="#" id="merhjelp">Hjelp</a><button type="button" id="merlukk" aria-label="Lukk">✕</button></div><div class="mer-liste">
-  <a href="#holdeplass"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="2.5" width="12" height="9" rx="2"/><path d="M12 11.5v10M9 21.5h6M9.5 7h5"/></svg><b>Holdeplass</b><span>Neste avganger fra en holdeplass, og hvilken buss som trolig kommer</span></a>
+  <a href="#holdeplass"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="2.5" width="12" height="9" rx="2"/><path d="M12 11.5v10M9 21.5h6M9.5 7h5"/></svg><b>Holdeplass</b><span>Statistikk og neste avganger fra en holdeplass, og hvilken buss som trolig kommer</span></a>
   <a href="#omlop"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14.5-4.5L4 8"/><path d="M4 4v4h4"/><path d="M4 13a8 8 0 0 0 14.5 4.5L20 16"/><path d="M20 20v-4h-4"/></svg><b>Omløp</b><span>Hvilke turer hver buss kjørte gjennom dagen</span></a>
   <a href="#stat"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h16M7 16v-5M12 16V6M17 16V9"/></svg><b>Statistikk</b><span>Busstyper, linjer, tider og forsinkelser</span></a>
   <a href="#punkt"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13.5" r="7.5"/><path d="M12 9.5v4l2.5 2M10 2.5h4M12 2.5V6"/></svg><b>Punktlighet</b><span>Alle ØKT-turer de siste 62 dagene</span></a>
@@ -320,7 +322,7 @@ header{position:sticky}
     <div id="ahode"></div>
   </div>
   <div class="kort">
-    <h2>Neste avganger</h2>
+    <div class="verktoy"><h2 style="margin:0;margin-right:auto">Neste avganger</h2><select id="nestetid" aria-label="Hvor langt frem"><option value="2">Neste 2 timer</option><option value="4">Neste 4 timer</option><option value="8">Neste 8 timer</option><option value="dag">Resten av dagen</option></select></div>
     <div id="neste"></div>
     <p class="mut" id="treffnotat" style="font-size:12px"></p>
   </div>
@@ -426,12 +428,23 @@ header{position:sticky}
 </section>
 
 <section id="s-holdeplass">
-  <div class="kort">
+  <div class="ofaner" id="hpfaner"><button type="button" data-h="#holdeplass">Neste avganger</button><button type="button" data-h="#holdeplass-stat">Statistikk</button></div>
+  <div class="kort" id="hpsokkort">
     <div class="hpsok"><input id="hpsok" type="search" placeholder="Søk holdeplass, f.eks. Fredrikstad bussterminal" autocomplete="off" aria-label="Søk holdeplass"><button id="hpnaer" type="button">📍 Nær meg</button></div>
     <div id="hpforslag" class="hpliste"></div>
     <div id="hpfav"></div>
   </div>
   <div class="kort" id="hptavle" style="display:none"></div>
+  <div class="kort" id="hpstat" style="display:none"></div>
+  <div id="hpalle" style="display:none">
+    <div class="kort"><h2>Holdeplassene samlet</h2><p class="mut" id="hsinfo"></p><div class="onokkel bnokkel" id="hstall"></div></div>
+    <div class="kort">
+      <div class="verktoy"><select id="hssort" aria-label="Sorter etter"><option value="trafikk">Mest trafikk</option><option value="fors">Mest forsinket</option><option value="tidlig">Går oftest for tidlig</option><option value="inn">Flest innstilte</option><option value="rute">Best i rute</option></select><select id="hsdag" aria-label="Dager"><option value="">Alle dager</option><option value="0">Hverdager</option><option value="1">Helg</option></select><select id="hslinje" aria-label="Linje"></select></div>
+      <p class="mut" id="hsforkl"></p>
+      <div class="scroll"><table><thead><tr><th>Holdeplass</th><th class="n" id="hskol"></th></tr></thead><tbody id="hsliste"></tbody></table></div>
+      <button class="flere" id="hsflere" type="button"></button>
+    </div>
+  </div>
 </section>
 
 <section id="s-lading">
@@ -824,9 +837,9 @@ function oppdatertTekst(filer){
 // ---------- Avganger og gjetning ----------
 function fyllLinjevalg(sel,medAlle){sel.innerHTML=(medAlle?'<option value="">Alle linjer</option>':'')+Object.entries(GRUPPENAVN).map(([g,n])=>{
   const l=LINJER.filter(x=>gruppe(x)===g);return l.length?`<optgroup label="${n}">${l.map(x=>`<option value="${esc(x)}">${esc(linjeTittel(x))}</option>`).join('')}</optgroup>`:''}).join('')}
-let avgData=null,aktivLinje=null,flereNeste=false;
-document.addEventListener('click',e=>{if(e.target.id==='flereneste'){flereNeste=true;visLinjeLive()}
-  if(e.target.id==='flerehp'){flereHp=true;hpTegn()}
+let avgData=null,aktivLinje=null,visNeste=5;
+document.addEventListener('click',e=>{if(e.target.id==='flereneste'){visNeste+=10;visLinjeLive()}
+  if(e.target.id==='flerehp'){visHp+=30;hpTegn()}
   if(e.target.id==='rarflere'){rarAlle=!rarAlle;visRariteter()}
   if(e.target.closest('#hpstjerne')){e.preventDefault();hpByttFav(HP.id,HP.data?.name||'')}});
 function valgtLinje(){const m=location.hash.match(/^#linje-(.+)$/);let l=m?decodeURIComponent(m[1]):LS.get('linje',null);if(!l||(!m&&!LINJER.includes(l)))l=LINJER[0];return l}
@@ -834,10 +847,26 @@ async function visAvganger(){
   const l=valgtLinje();
   if(![...$('alinje').options].some(o=>o.value===l))$('alinje').add(new Option(linjeTittel(l),l));
   $('alinje').value=l;LS.set('linje',l);
-  if(l!==aktivLinje){aktivLinje=l;avgData=null;flereNeste=false;$('ahode').innerHTML='<p class="mut">Laster …</p>';$('neste').innerHTML='';$('atabell').innerHTML=''}
+  if(l!==aktivLinje){aktivLinje=l;avgData=null;visNeste=5;$('ahode').innerHTML='<p class="mut">Laster …</p>';$('neste').innerHTML='';$('atabell').innerHTML=''}
   try{avgData=await avgangerFor(l)}catch(e){avgData={hverdag:[],lordag:[],sondag:[]}}
   if(l!==aktivLinje)return;
   await visLinjeLive();visAvgTabell()}
+// Dagens faktiske turer på linjen fra Enturs ruteplan (de lærte tidene kan være feil på dager med egen rute, f.eks. nyttårsaften)
+const PLAN={};
+async function planFor(l,dato){
+  const k=l+'|'+dato,p=PLAN[k];if(p&&Date.now()-p.t<(p.v?36e5:3e5))return p.v;
+  const spor=async(query,variables)=>{const r=await fetch('https://api.entur.io/journey-planner/v3/graphql',{method:'POST',headers:ENTUR_HODE,body:JSON.stringify({query,variables}),signal:AbortSignal.timeout(8000)});const j=await r.json();if(!r.ok||!j.data||j.errors)throw new Error('Entur');return j.data};
+  let v=null;try{const id=(await spor('query($k:String){lines(publicCode:$k){id}}',{k:l})).lines.map(x=>x.id).filter(x=>x.startsWith('OST:'));
+    if(id.length)v=(await spor('query($l:[ID!],$d:[Date]){serviceJourneys(lines:$l,activeDates:$d){id passingTimes{departure{time} destinationDisplay{frontText} quay{name}}}}',{l:id,d:[dato]})).serviceJourneys
+      .filter(j=>j.passingTimes?.length).map(j=>({id:j.id.replace(PREFIX,''),avgang:j.passingTimes[0].departure.time.slice(0,5),fra:j.passingTimes[0].quay?.name||'',til:j.passingTimes[0].destinationDisplay?.frontText||''}))}catch(e){}
+  PLAN[k]={t:Date.now(),v};return v}
+async function dagsplan(l){
+  const t=new Date(),natt=t.getHours()<4,i=new Date(t);i.setDate(i.getDate()-1);
+  const[v,g]=await Promise.all([planFor(l,iDag()),natt?planFor(l,dagStr(i)):null]);if(!v||natt&&!g)return null;
+  // etter midnatt hører turene før kl. 4 til gårsdagens rute
+  const alle=natt?[...g.filter(x=>x.avgang<'04:00'),...v.filter(x=>x.avgang>='04:00')]:v;
+  return alle.map(x=>{let a=null;for(const dt of[dagtypeFor(iDag()),'hverdag','ferie','lordag','sondag'])if(a=avgFinn(avgData,dt,x.id))break;
+    return a?{...a,avgang:x.avgang}:{...x,forgjengere:[],gjetning:null,busser:[],dager_sett:0}})}
 async function visLinjeLive(){
   const l=aktivLinje;if(!l||!avgData)return;
   const ute=LIVE.busser.filter(b=>b.linje===l).map(medInfo).sort((a,b)=>(a.info.avgang||'').localeCompare(b.info.avgang||''));
@@ -849,16 +878,17 @@ async function visLinjeLive(){
   const innL=Object.values(AVVIK_IDAG).filter(a=>a.linje===l&&a.type==='innstilt'),komL=innL.filter(erKommende);
   const avvikChip=innL.length?`<a class="avvikchip" href="#avvik">⚠ ${innL.length} innstilte turer i dag${komL.length?` · neste ${esc(komL[0].avg)}`:''}</a>`:'';
   $('ahode').innerHTML=`<div class="ahode"><div><h2>Linje ${esc(visL(l))}</h2><div class="mut">${opLinje(l)!=='nobina'?esc(opNavn(opLinje(l)))+' · ':''}${NAVN[l]?esc(NAVN[l])+' · ':''}${GRUPPENAVN[gruppe(l)]}</div>${avvikChip}<div>${klokke('l'+l)}</div></div>${stjerne('l',l)}</div>${pk}<h3>Ute nå (${ute.length})</h3>${ute.length?ute.map(b=>bussRad(b)).join(''):'<p class="mut">Ingen busser ute på linjen akkurat nå.</p>'}`;
-  const liste=avgListe(avgData,dagtypeFor(iDag()));
-  const nå=new Date(),nm=nå.getHours()*60+nå.getMinutes(),tilMin=x=>+x.avgang.slice(0,2)*60+ +x.avgang.slice(3);
-  const kom=liste.filter(x=>{if(!x.avgang)return false;const m=tilMin(x);return m>=nm-3&&m<=nm+120}).slice(0,15);
+  const plan=await dagsplan(l);if(l!==aktivLinje||!avgData)return;const liste=plan||avgListe(avgData,dagtypeFor(iDag()));
+  const nå=new Date(),nm=nå.getHours()*60+nå.getMinutes(),tilMin=x=>{const m=+x.avgang.slice(0,2)*60+ +x.avgang.slice(3);return m<240&&nm>=240?m+1440:m};
+  const tid=LS.get('nestetid','dag'),grense=tid==='dag'?1e4:nm+60*tid;$('nestetid').value=tid;$('nestetid').onchange=()=>{LS.set('nestetid',$('nestetid').value);visNeste=5;visLinjeLive()};
+  const kom=liste.filter(x=>{if(!x.avgang)return false;const m=tilMin(x);return m>=nm-3&&m<=grense}).sort((a,b)=>tilMin(a)-tilMin(b)),synlig=kom.slice(0,visNeste),rest=kom.length-synlig.length;
   const brukt=new Set(),spaadd={};
-  $('neste').innerHTML=kom.length?kom.map(x=>{const av=AVVIK_IDAG[x.id]||Object.values(AVVIK_IDAG).find(a=>a.kilde==='ØKT'&&a.linje===l&&a.avg===x.avgang);
+  $('neste').innerHTML=kom.length?synlig.map(x=>{const av=AVVIK_IDAG[x.id]||Object.values(AVVIK_IDAG).find(a=>a.kilde==='ØKT'&&a.linje===l&&a.avg===x.avgang);
     if(av&&av.type==='innstilt')return `<div class="neste innstilt"><div class="kl">${esc(x.avgang)}<span class="om">${omTekst(tilMin(x)-nm)}</span></div>
       <div><div class="hvem"><span class="sent">Innstilt</span></div>${x.til?`<div class="mut">${x.fra?esc(x.fra)+' ':''}→ ${esc(x.til)}</div>`:''}</div><div class="hvorfor">Turen er innstilt i dag${av.reg?` (registrert ${esc(regTekst(av.reg))})`:''}.</div></div>`;
     const g=gjett(x,idag,brukt,spaadd);if(g.nr){brukt.add(g.nr);spaadd[x.id]={nr:g.nr,andel:g.andel??100,steg:g.steg||0,avgang:x.avgang}}return `<div class="neste"><div class="kl">${esc(x.avgang)}<span class="om">${omTekst(tilMin(x)-nm)}</span></div>
-    <div><div class="hvem">${g.html}</div>${x.til?`<div class="mut">${x.fra?esc(x.fra)+' ':''}→ ${esc(x.til)}</div>`:''}</div><div class="hvorfor">${g.hvorfor}${av&&av.type==='delvis'?`<br><b class="sent">Delvis innstilt: ${av.n} av ${av.tot} stopp utgår.</b>`:''}</div></div>`}).filter((_,i)=>flereNeste||i<5).join('')+(kom.length>5&&!flereNeste?`<button class="flere" id="flereneste">Vis ${kom.length-5} flere avganger</button>`:'')
-    :`<p class="tom">${liste.length?'Ingen avganger de neste to timene.':'Ingen avganger registrert på denne linjen ennå.'}</p>`}
+    <div><div class="hvem">${g.html}</div>${x.til?`<div class="mut">${x.fra?esc(x.fra)+' ':''}→ ${esc(x.til)}</div>`:''}</div><div class="hvorfor">${g.hvorfor}${av&&av.type==='delvis'?`<br><b class="sent">Delvis innstilt: ${av.n} av ${av.tot} stopp utgår.</b>`:''}</div></div>`}).join('')+(rest>0?`<button class="flere" id="flereneste">Vis ${Math.min(10,rest)} flere avganger (${rest} igjen, siste kl. ${esc(kom[kom.length-1].avgang)})</button>`:'')
+    :`<p class="tom">${liste.length||plan?(tid==='dag'?`Ingen flere avganger i dag.${plan?.length?' Siste gikk kl. '+esc(plan.reduce((a,x)=>tilMin(x)>tilMin(a)?x:a).avgang)+'.':''}`:`Ingen avganger de neste ${tid} timene.`):'Ingen avganger registrert på denne linjen ennå.'}</p>`}
 function visAvgTabell(){
   if(!avgData)return;const dt=$('adagtype').value,liste=avgListe(avgData,dt);
   $('aantall').textContent=liste.length?`${liste.length} avganger${dt==='ferie'&&!avgData.ferie?.length?' – ingen skoleferiedager er logget ennå, så dette er vanlige hverdager':''}`:'';
@@ -1344,7 +1374,7 @@ async function visUke(){
 // ---------- Holdeplass (avgangstavle med forventet buss) ----------
 const ENTUR_HODE={'ET-Client-Name':'busslogg-ostfold','Content-Type':'application/json'};
 const NOBINA='OST:Operator:254';
-const hpId=()=>{const m=location.hash.match(/^#holdeplass-(.+)$/);return m?decodeURIComponent(m[1]):null};
+const hpId=()=>{if(location.hash==='#holdeplass-stat')return null;const m=location.hash.match(/^#holdeplass-(.+)$/);return m?decodeURIComponent(m[1]):null};
 let HP={id:null,tid:0,data:null},hpSokTid=0;
 const HPFAV=()=>LS.get('hp',[]);
 function hpLagre(id,navn){const l=HPFAV().filter(x=>x.id!==id);l.unshift({id,navn});LS.set('hp',l.slice(0,12))}
@@ -1366,17 +1396,63 @@ function hpNaer(){if(!navigator.geolocation){$('hpforslag').innerHTML='<p class=
       const t=geoTreff((await r.json()).features);$('hpforslag').innerHTML=t.length?'<h3>Nærmest deg</h3>'+t.map(x=>hpLenke(x.id,x.navn,x.avst!=null?Math.round(x.avst*1000)+' m':x.sted)).join(''):'<p class="mut">Fant ingen holdeplasser i nærheten.</p>'}
     catch(e){$('hpforslag').innerHTML='<p class="mut">Klarte ikke slå opp holdeplasser.</p>'}},
     ()=>{$('hpforslag').innerHTML='<p class="mut">Fikk ikke tilgang til posisjonen din.</p>'},{enableHighAccuracy:false,timeout:10000,maximumAge:120000})}
+let visHp=20;const hpTimer=()=>{const t=+LS.get('hptimer',4);return[2,4,8,12].includes(t)?t:4};
 async function hpHent(id){
-  const q=`query($id:String!){stopPlace(id:$id){id name estimatedCalls(numberOfDepartures:60,timeRange:14400,includeCancelledTrips:true){aimedDepartureTime expectedDepartureTime realtime cancellation quay{publicCode} destinationDisplay{frontText} serviceJourney{id operator{id} line{publicCode operator{id}}}}}}`;
+  const q=`query($id:String!){stopPlace(id:$id){id name estimatedCalls(numberOfDepartures:500,timeRange:${3600*hpTimer()},includeCancelledTrips:true){aimedDepartureTime expectedDepartureTime realtime cancellation quay{publicCode} destinationDisplay{frontText} serviceJourney{id operator{id} line{publicCode operator{id}}}}}}`;
   const r=await fetch('https://api.entur.io/journey-planner/v3/graphql',{method:'POST',headers:ENTUR_HODE,body:JSON.stringify({query:q,variables:{id}})});
   if(!r.ok)throw new Error('Entur svarte '+r.status);const j=await r.json();if(!j.data||!j.data.stopPlace)throw new Error('Fant ikke holdeplassen');
   return j.data.stopPlace}
 async function visHoldeplass(){
+  const st=location.hash==='#holdeplass-stat';$('hpsokkort').style.display=st?'none':'';$('hpalle').style.display=st?'':'none';$('hpstat').style.display='none';
+  document.querySelectorAll('#hpfaner button').forEach(b=>{b.setAttribute('aria-pressed',(b.dataset.h==='#holdeplass-stat')===st);b.onclick=()=>{location.hash=b.dataset.h}});
+  if(st){$('hptavle').style.display='none';HP={id:null,tid:0,data:null};return visHpAlle()}
   visHpFav();const id=hpId();
   if(!id){$('hptavle').style.display='none';HP={id:null,tid:0,data:null};return}
   $('hptavle').style.display='';
-  if(HP.id!==id){HP={id,tid:0,data:null};$('hptavle').innerHTML='<p class="mut">Henter avganger …</p>'}
-  await hpOppdater(true)}
+  if(HP.id!==id){HP={id,tid:0,data:null};visHp=20;$('hptavle').innerHTML='<p class="mut">Henter avganger …</p>'}
+  await hpOppdater(true);if(hpId()===id)visHpStat(id)}
+// Statistikk per holdeplass: web/stopp.json (bygg.py, siste 30 dager i Enturs arkiv).
+// Tallrekkene: anløp, målte, sum forsinkelse (s), over 3 min sent, målte avganger, over 1 min for tidlig, innstilte
+let HS=null,hsN=15;
+const hsData=async()=>HS=await hentJson('web/stopp.json',600000);
+const hsSum=r=>r.reduce((a,x)=>a.map((v,i)=>v+x[i+2]),[0,0,0,0,0,0,0]);
+const hsTall=(x,d)=>({perDag:d?x[0]/d:0,snitt:x[1]?x[2]/x[1]/60:null,sent:x[1]?100*x[3]/x[1]:null,tidlig:x[4]?100*x[5]/x[4]:null,inn:x[0]+x[6]?100*x[6]/(x[0]+x[6]):null,n:x[1]});
+const hsF=(v,d=1)=>v==null?'–':v.toLocaleString('no-NO',{maximumFractionDigits:d,minimumFractionDigits:v&&v<10?d:0});
+const hsMin=v=>v==null?'–':(v>=.05?'+':'')+hsF(Math.abs(v)<.05?0:v)+' min',hsPst=v=>v==null?'–':hsF(v)+' %';
+const hsAnt=v=>hsF(v,v<10?1:0),hsDato=d=>new Date(d+'T12:00').toLocaleDateString('no-NO',{day:'numeric',month:'long'});
+const PERNAVN=['Kl. 6–9','Kl. 9–14','Kl. 14–18','Kveld/natt'];
+async function visHpStat(id){
+  let d;try{d=await hsData()}catch(e){return}if(hpId()!==id)return;
+  const nr=id.split(':').pop();let s=d.stopp.find(x=>x[0]===nr);
+  if(!s&&HP.data){const l=d.stopp.filter(x=>x[1]===HP.data.name);if(l.length===1)s=l[0]}   // overordnet holdeplass har egen id
+  const el=$('hpstat');if(!s){el.style.display='none';return}
+  const tot=d.dager[0]+d.dager[1],x=hsTall(hsSum(s[4]),tot),hv=hsSum(s[4].filter(r=>!r[0])),he=hsSum(s[4].filter(r=>r[0]));
+  const per=PERNAVN.map((n,p)=>[n,hsTall(hsSum(s[4].filter(r=>r[1]===p)),tot)]).filter(([,t])=>t.n>=10),mx=Math.max(1,...per.map(([,t])=>t.snitt));
+  const L={};for(const r of s[5])(L[r[0]]??=[]).push(r);const lin=Object.entries(L).map(([l,r])=>[l,hsTall(hsSum(r),tot)]).filter(([,t])=>t.perDag).sort((a,b)=>b[1].perDag-a[1].perDag);
+  el.innerHTML=`<h3>Statistikk for ${esc(s[1])}</h3><p class="mut">Nobina-busser ${hsDato(d.fra)}–${hsDato(d.til)}.</p>
+    <div class="onokkel bnokkel">${[[d.dager[0]?hsAnt(hv[0]/d.dager[0]):'–','stopp per hverdag'],[d.dager[1]?hsAnt(he[0]/d.dager[1]):'–','stopp per helgedag'],[hsMin(x.snitt),'forsinket i snitt'],[hsPst(x.sent),'over 3 min sent'],[hsPst(x.tidlig),'gikk over 1 min for tidlig'],[hsPst(x.inn),'innstilt']].map(([a,b])=>`<div><b>${a}</b><span>${b}</span></div>`).join('')}</div>`
+    +(per.length>1?`<h3>Forsinkelse gjennom dagen</h3><div class="hpper">${per.map(([n,t])=>`<span>${n}</span><i style="width:${Math.max(1,100*Math.max(0,t.snitt)/mx)}%"></i><span>${hsMin(t.snitt)}</span>`).join('')}</div>`:'')
+    +`<h3>Per linje</h3><div class="scroll"><table><thead><tr><th>Linje</th><th class="n">Stopp per dag</th><th class="n">Snitt</th><th class="n">Over 3 min</th></tr></thead><tbody>${lin.map(([l,t])=>`<tr><td>${lnr(l)}</td><td class="n">${hsAnt(t.perDag)}</td><td class="n">${hsMin(t.snitt)}</td><td class="n">${hsPst(t.sent)}</td></tr>`).join('')}</tbody></table></div>`;
+  el.style.display=''}
+const HSVALG={trafikk:['Per dag',t=>t.perDag,t=>hsAnt(t.perDag),'Planlagte stopp per dag, alle plattformer og retninger samlet. På en endeholdeplass teller en buss to ganger: når den kommer og når den kjører ut igjen.'],
+  fors:['Snitt',t=>t.snitt,t=>hsMin(t.snitt),'Hvor mye bussene i snitt er etter ruten når de når holdeplassen.'],
+  tidlig:['For tidlig',t=>t.tidlig,t=>hsPst(t.tidlig),'Andel avganger mer enn 1 minutt før rutetiden. Da kan du miste bussen selv om du er der i tide.'],
+  inn:['Innstilt',t=>t.inn,t=>hsPst(t.inn),'Andel planlagte stopp som ble innstilt.'],
+  rute:['I rute',t=>t.sent==null||t.tidlig==null?null:100-t.sent-t.tidlig,t=>hsPst(100-t.sent-t.tidlig),'Andel som verken var over 3 minutter sen eller gikk over 1 minutt for tidlig.']};
+async function visHpAlle(){
+  let d;try{d=await hsData()}catch(e){$('hsinfo').textContent='Statistikken lages ved neste arkivhenting fra Entur.';$('hstall').innerHTML='';$('hsliste').innerHTML='';$('hsflere').style.display='none';return}
+  const alle=hsSum(d.stopp.flatMap(s=>s[4])),t=hsTall(alle,d.dager[0]+d.dager[1]);
+  $('hsinfo').textContent=`Nobina-busser ${hsDato(d.fra)}–${hsDato(d.til)}, fra Enturs arkiv.`;
+  $('hstall').innerHTML=[[hsAnt(d.stopp.length),'holdeplasser'],[hsAnt(t.perDag),'stopp per dag'],[hsMin(t.snitt),'forsinket i snitt'],[hsPst(t.sent),'over 3 min sent'],[hsPst(t.tidlig),'gikk over 1 min for tidlig']].map(([a,b])=>`<div><b>${a}</b><span>${b}</span></div>`).join('');
+  const sl=$('hslinje'),v=sl.value;sl.innerHTML='<option value="">Alle linjer</option>'+[...new Set(d.stopp.flatMap(s=>s[5].map(r=>r[0])))].sort(sortLinje).map(l=>`<option value="${esc(l)}">Linje ${esc(visL(l))}</option>`).join('');sl.value=v;
+  for(const i of['hssort','hsdag','hslinje'])$(i).onchange=()=>{hsN=15;hsTegn()};$('hsflere').onclick=()=>{hsN+=25;hsTegn()};hsTegn()}
+function hsTegn(){
+  const d=HS,v=$('hssort').value,dag=$('hsdag').value,l=$('hslinje').value,[kol,verdi,vis,fork]=HSVALG[v],dager=dag===''?d.dager[0]+d.dager[1]:d.dager[+dag],min=l?30:100;
+  const r=d.stopp.map(s=>[s,hsTall(hsSum(l?s[5].filter(x=>x[0]===l&&(dag===''||x[1]===+dag)):s[4].filter(x=>dag===''||x[0]===+dag)),dager)])
+    .filter(([,t])=>v==='trafikk'?t.perDag>0:t.n>=min&&verdi(t)!=null&&(v!=='inn'||t.inn>0)).sort((a,b)=>verdi(b[1])-verdi(a[1]));
+  $('hskol').textContent=kol;$('hsforkl').textContent=fork+(v==='trafikk'?'':` Bare holdeplasser med minst ${min} målte busser.`);
+  $('hsliste').innerHTML=r.slice(0,hsN).map(([s,t])=>`<tr><td><a href="#holdeplass-NSR:StopPlace:${esc(s[0])}">${esc(s[1])}</a><small>${v==='trafikk'?`${hsMin(t.snitt)} i snitt · ${hsPst(t.sent)} over 3 min sent`:`${hsAnt(t.perDag)} stopp per dag`}</small></td><td class="n"><b>${vis(t)}</b></td></tr>`).join('')||'<tr><td colspan="2" class="mut">Ingen holdeplasser med nok data for dette valget.</td></tr>';
+  $('hsflere').style.display=r.length>hsN?'':'none';$('hsflere').textContent=`Vis ${Math.min(25,r.length-hsN)} flere (${r.length-hsN} igjen)`}
 async function hpOppdater(tving){
   const id=HP.id;if(!id)return;
   if(tving||Date.now()-HP.tid>25000){try{const d=await hpHent(id);if(HP.id!==id)return;HP.data=d;HP.tid=Date.now();hpLagre(id,d.name)}
@@ -1392,7 +1468,7 @@ async function hpOppdater(tving){
 function hpTegn(){
   if(!HP.data||!HP.kall)return;const kall=HP.kall,dt=dagtypeFor(iDag());
   const brukt=new Set(),spaadd={},na=Date.now();
-  const rader=kall.slice(0,flereHp?60:20).map(c=>{
+  const rader=kall.slice(0,visHp).map(c=>{
     const l=c._l,id=c.serviceJourney.id.replace(PREFIX,'');
     const x=avgFinn(AVG[l],dt,id)||{id,avgang:'',forgjengere:[],gjetning:null,busser:[],dager_sett:0};
     const plan=new Date(c.aimedDepartureTime),forv=new Date(c.expectedDepartureTime||c.aimedDepartureTime);
@@ -1402,9 +1478,9 @@ function hpTegn(){
     const g=gjett(x,HP.idag||{},brukt,spaadd);if(g.nr){brukt.add(g.nr);spaadd[x.id]={nr:g.nr,andel:g.andel??100,steg:g.steg||0,avgang:x.avgang||kl(plan)}}
     return `<div class="neste"><div class="kl">${kl(forv)}<span class="om">${omTekst(min)}</span>${f>=1||f<=-1?`<span class="mut" style="font-size:12px;font-weight:400">rute ${kl(plan)}</span>`:''}</div>
       <div><div class="hvem">${lnr(l)} ${esc(til)}${c.quay?.publicCode?` <span class="mut">· plattform ${esc(c.quay.publicCode)}</span>`:''}${c.realtime?` ${fVis(f)}`:' <span class="mut">(ingen sanntid)</span>'}</div><div>${g.html}</div></div><div class="hvorfor">${g.hvorfor}</div></div>`});
-  $('hptavle').innerHTML=`<div class="ahode"><div><h2>${esc(HP.data.name)}</h2><div class="mut">Neste avganger · oppdatert ${new Date(HP.tid).toLocaleTimeString('no-NO',{hour:'2-digit',minute:'2-digit',second:'2-digit'})}</div></div><button class="stjerne${hpErFav(HP.id)?' paa':''}" id="hpstjerne" title="Lagre holdeplassen" aria-label="Favoritt">${hpErFav(HP.id)?'★':'☆'}</button></div>`
-    +(rader.length?rader.join('')+(kall.length>20&&!flereHp?`<button class="flere" id="flerehp">Vis ${Math.min(60,kall.length)-20} flere avganger</button>`:''):'<p class="tom">Ingen avganger fra valgte selskaper herfra de neste fire timene.</p>')}
-let flereHp=false;
+  $('hptavle').innerHTML=`<div class="ahode"><div><h2>${esc(HP.data.name)}</h2><div class="mut">Neste avganger · oppdatert ${new Date(HP.tid).toLocaleTimeString('no-NO',{hour:'2-digit',minute:'2-digit',second:'2-digit'})}</div></div><select id="hptid" aria-label="Hvor langt frem">${[2,4,8,12].map(t=>`<option value="${t}"${t===hpTimer()?' selected':''}>Neste ${t} timer</option>`).join('')}</select><button class="stjerne${hpErFav(HP.id)?' paa':''}" id="hpstjerne" title="Lagre holdeplassen" aria-label="Favoritt">${hpErFav(HP.id)?'★':'☆'}</button></div>`
+    +(rader.length?rader.join('')+(kall.length>visHp?`<button class="flere" id="flerehp">Vis ${Math.min(30,kall.length-visHp)} flere avganger</button>`:''):`<p class="tom">Ingen avganger fra valgte selskaper herfra de neste ${hpTimer()} timene.</p>`);
+  $('hptid').onchange=()=>{LS.set('hptimer',+$('hptid').value);visHp=20;hpOppdater(true)}}
 
 // ---------- Lading ----------
 let LAD=null;
